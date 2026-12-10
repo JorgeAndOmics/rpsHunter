@@ -121,6 +121,7 @@ species:
   Homo_sapiens:
     name: Homo sapiens
     assembly: GCA_000001405.29
+    primary_assembly_only: true   # GRCh38 also ships alternate loci and patches
   Mus_musculus:
     name: Mus musculus
     assembly: GCA_000001635.9

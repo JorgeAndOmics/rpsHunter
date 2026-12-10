@@ -140,6 +140,7 @@ def _genomes(settings: Any) -> dict[str, Any]:
             "name": entry.name,
             "assembly": entry.assembly,
             "sha256_pinned": entry.sha256,
+            "primary_assembly_only": entry.primary_only,
             "fasta_bytes": fasta.stat().st_size if fasta.is_file() else None,
         }
     return genomes

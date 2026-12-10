@@ -47,6 +47,8 @@ class SpeciesEntry(NamedTuple):
     name: str
     assembly: str | None
     sha256: str | None
+    primary_only: bool = False
+    """Download the primary assembly only: no alternate loci, no patches."""
 
 
 def _entry_problem(key: str, raw: object) -> str | None:
@@ -54,6 +56,7 @@ def _entry_problem(key: str, raw: object) -> str | None:
     if not isinstance(raw, Mapping):
         return f"{key}: the name-only form is no longer accepted; {_NEW_FORM}"
     assembly, sha256 = raw.get("assembly"), raw.get("sha256")
+    primary = raw.get("primary_assembly_only", False)
     checks = (
         (not raw.get("name"), "has no display name (name:)"),
         (assembly is None and sha256 is None, f"names no genome; {_NEW_FORM}"),
@@ -64,6 +67,11 @@ def _entry_problem(key: str, raw: object) -> str | None:
         (
             sha256 is not None and not SHA256_DIGEST.fullmatch(str(sha256)),
             "sha256 is not a 64-character hexadecimal digest",
+        ),
+        (not isinstance(primary, bool), "primary_assembly_only must be true or false"),
+        (
+            primary is True and assembly is None,
+            "primary_assembly_only applies to a downloaded assembly; give assembly:",
         ),
     )
     return next((f"{key}: {message}" for failed, message in checks if failed), None)
@@ -98,6 +106,7 @@ def parse_species(raw: object) -> dict[str, SpeciesEntry]:
                 name=str(value["name"]),
                 assembly=_optional_text(value.get("assembly")),
                 sha256=_optional_text(value.get("sha256")),
+                primary_only=bool(value.get("primary_assembly_only", False)),
             )
     if problems:
         raise SpeciesConfigError("species: " + "; ".join(problems))

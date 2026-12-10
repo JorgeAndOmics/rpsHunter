@@ -83,6 +83,7 @@ species_entry_schema:
   name: str()
   assembly: str(matches='^GC[AF]_[0-9]{9}\\.[0-9]+$', required=False)
   sha256: str(matches='^[0-9a-f]{64}$', required=False)
+  primary_assembly_only: bool(required=False)
 
 programs_schema:
   tblastn: str(required=False)

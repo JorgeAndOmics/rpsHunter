@@ -97,6 +97,10 @@ def assembly_for_genome(wildcards):
     refuses an empty accession, which only happens if a download is really needed."""
     return defaults.SPECIES_ENTRIES[wildcards.genome].assembly or ''
 
+def sequences_for_genome(wildcards):
+    """'primary' if the config asks for that species' primary assembly only, else 'all'."""
+    return 'primary' if defaults.SPECIES_ENTRIES[wildcards.genome].primary_only else 'all'
+
 def tracked(*keys):
     """Config values a rule depends on, as one stable string for its `params`.
 
@@ -136,7 +140,8 @@ rule genome_downloader_setup:
     params:
         SPECIES_DB=str(defaults.PATH_DICT['SPECIES_DB']),
         DOWNLOAD_LOG=str(defaults.PATH_DICT['CONFIG_DIR'] / 'download.txt'),
-        assembly=assembly_for_genome
+        assembly=assembly_for_genome,
+        sequences=sequences_for_genome
     threads:
         workflow.cores / 3
     log:
@@ -147,7 +152,7 @@ rule genome_downloader_setup:
         '''
         (
         bash scripts/genome_downloader.sh {wildcards.genome:q} {params.assembly:q} \
-            {params.SPECIES_DB:q} {params.DOWNLOAD_LOG:q}
+            {params.SPECIES_DB:q} {params.DOWNLOAD_LOG:q} {params.sequences}
         ) 2>&1 | tee {log:q}
         '''
 
