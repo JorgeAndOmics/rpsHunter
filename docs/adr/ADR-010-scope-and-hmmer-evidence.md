@@ -55,6 +55,9 @@ removed from the query and anchor on SET (Baker 2017; Cavassim 2022).
 - Negative: about 9% more sequences go to RPS-BLAST (more run time); agreement figures drop from
   near-total to an honest value.
 - Neutral: the config key `hmmer.enabled` then switches an annotation, not a filter.
+- Neutral: hits that pass the quality gate by chance are searched like any other and can form
+  loci. Such a locus is listed in the locus table with no family (`N_Families` 0; 2 to 9% of loci
+  on the model genomes) instead of being hidden. Confirmed by the decider on 2026-12-10.
 
 ## Alternatives considered
 
