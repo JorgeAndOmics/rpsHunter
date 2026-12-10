@@ -1,5 +1,10 @@
-# Claude Code session file - DO NOT PUSH
+# Claude Code session files and local project memory - never pushed
 CLAUDE.md
+.claude/
+
+# Machine-local configs and download records
+data/config/*.local.yaml
+data/config/download.txt
 
 # Python
 __pycache__/
@@ -52,3 +57,10 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Tool caches
+.coverage
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/

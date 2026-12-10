@@ -5,23 +5,46 @@ blast:
   bitscore: 20         # Very relaxed
 
 rpsblast:
-  e_value: 1000        # Raised to capture mouse SSXRD (rpsbproc re-scores raw hits)
+  e_value: 1           # On NCBI's scale (see databases.cdd). CD-Search's default is 0.01;
+                       # NCBI treats 0.01 to 1 as borderline and above 1 as likely false.
   comp_based_stats: 0  # Disable composition-based statistics (more sensitive)
   seg: 'no'            # Disable low-complexity filtering
   window_size: 0       # 1-hit algorithm (default: 40) - more sensitive
-  target_domains: ['KRAB', 'SET', 'SSXRD', 'zf-C2H2', 'COG5048', 'zf-H2C2', 'ZnF_C2H2']
 
-orf:
-  enabled: false           # Toggle ORF analysis on/off (DISABLED to capture KRAB/SET/SSXRD)
-  min_orf_length: 50       # Minimum ORF length in nucleotides
-  start_codon: ''          # Start codon filter (empty string = no filter)
-  longest_orf: true        # If true, keep only longest ORF per reading frame
+# Reference database releases in use. `residues` is the total size of the full CDD
+# release; RPS-BLAST is told this size so that E-values match NCBI's CD-Search even
+# though only the models under `domains:` are searched.
+databases:
+  cdd:
+    version: '3.22'
+    residues: 15821058
+  pfam:
+    version: '38.2'    # the release --download-databases fetches
+
+# Domain families: what to look for inside the hits. Each family is a name of your
+# choosing and the accessions of the models that count as evidence for it:
+#   cdd:    CDD accessions, searched with RPS-BLAST (the search database is built
+#           from exactly these models)
+#   pfam:   Pfam accessions without version, searched with HMMER
+#   repeat: true for a domain that occurs in tandem copies
+# Accessions are used because names change between database releases.
+domains:
+  KRAB:
+    cdd: [pfam01352, smart00349, cd07765]
+    pfam: [PF01352]
+  SSXRD:
+    cdd: [pfam09514]
+    pfam: [PF09514]
+  SET:
+    cdd: [cd19193, pfam00856, smart00317, cd08161]
+    pfam: [PF00856]
+  zinc_finger:
+    cdd: [pfam00096, smart00355, pfam13465, COG5048]
+    pfam: [PF00096]
+    repeat: true
 
 hmmer:
-  enabled: true            # Toggle HMMER on/off
-
-  # Profile selection
-  profiles: ['KRAB', 'SET', 'SSXRD', 'zf-C2H2']
+  enabled: true            # Second, independent domain search; annotates, never filters
 
   # Threshold strategy
   use_gathering_threshold: false  # Use Pfam's curated --cut_ga
@@ -50,9 +73,15 @@ hmmer:
 #  blast_formatter: 'blast_formatter'
 #  makeblastdb: 'makeblastdb'
 #  rpsbproc: 'rpsbproc'
+#  makeprofiledb: 'makeprofiledb'
 
-hit_domain_inventory:
-  locus_gap: 50000  # Max gap (bp) between BLAST hits to cluster into one locus
+loci:
+  gap: 20000  # Largest gap (bp) between gated hits chained into one locus
+
+# Optional. A Newick tree whose tip order gives the order of species in the figures
+# (tips named by species key or display name). Without it: the order under `species:`.
+# figures:
+#   species_tree: '/path/to/species.nwk'
 
 queries:
   'NP_659058.3': 'Mouse PRDM9'
@@ -61,38 +90,38 @@ queries:
 
 execution:
   num_cores: 16
-  use_species_list: true
-  random_id_length: 6
-  retrieval_time_lag: 0.3
-  max_retrieval_attempts: 9
   entrez_email: 'your_email@example.com'
 
 display:
-  display_snakemake_info: true
-  display_requests_warning: false
-  display_operation_info: false
+  verbosity: normal   # quiet | normal | verbose (what the screen shows; logs keep everything)
 
+# Absolute paths. Databases and genomes need about 60 GB; results about 3 GB per run of
+# the example.
 root:
-  db_root_folder: '/mnt/v/databases/bat-experimental'
-  data_root_folder: '/mnt/c/Users/Lympha/Documents/Repositories/rpsHunter/data'
-  results_root_folder: '/mnt/c/Users/Lympha/Documents/Repositories/rpsHunter/results'
-  logs_root_folder: '/mnt/c/Users/Lympha/Documents/Repositories/rpsHunter/logs'
-
-logging:
-  level_styles:
-    debug: { color: 'white' }
-    info: { color: 'cyan', bold: 'yes' }
-    warning: { color: 'yellow' }
-    error: { color: 'red', bold: 'yes' }
-    critical: { color: 'black', bold: 'yes', background: 'red' }
-  field_styles:
-    asctime: { color: 'green' }
-    levelname: { color: 'green' }
-    name: { color: 'green' }
+  db_root_folder: '/path/to/databases'
+  data_root_folder: '/path/to/rpsHunter-data'
+  results_root_folder: '/path/to/rpsHunter-results'
+  logs_root_folder: '/path/to/rpsHunter-logs'
 
 species:
-  'Desmodus_rotundus': 'Desmodus rotundus'
-  'Antrozous_pallidus': 'Antrozous pallidus'
-  'Molossus_molossus': 'Molossus molossus'
-  'Homo_sapiens': 'Homo sapiens'
-  'Mus_musculus': 'Mus musculus'
+  # key (used in file names):
+  #   name:     display name for tables and figures
+  #   assembly: versioned NCBI assembly accession (GCA_/GCF_ with .N), fetched exactly
+  #   sha256:   optional checksum of the genome FASTA; required instead of `assembly`
+  #             for a genome that is provided locally and not downloaded
+  Desmodus_rotundus:
+    name: Desmodus rotundus
+    assembly: GCA_022682495.2
+  Antrozous_pallidus:
+    name: Antrozous pallidus
+    assembly: GCA_027563665.1
+  Molossus_molossus:
+    name: Molossus molossus
+    assembly: GCA_014108415.2
+  Homo_sapiens:
+    name: Homo sapiens
+    assembly: GCA_000001405.29
+    primary_assembly_only: true   # GRCh38 also ships alternate loci and patches
+  Mus_musculus:
+    name: Mus musculus
+    assembly: GCA_000001635.9
