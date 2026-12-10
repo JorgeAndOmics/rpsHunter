@@ -56,8 +56,9 @@ Neutrals: grey for "not compared" and for the backbone of a locus; near-black in
 ## Species order
 
 The order of `species:` in the config, or, when `figures.species_tree` names a Newick file, the
-order of the tree's tips (matched by species key or display name; species the tree lacks go last).
-The tree gives the order only; it is not drawn.
+order of the tree's tips (matched by species key or display name; species the tree lacks go last,
+tips that are not configured species are ignored). `overview.pdf` then gains a page showing the
+tree as a cladogram beside the species names: branching order only, branch lengths are not drawn.
 
 ## Output
 

@@ -148,7 +148,7 @@ order of an optional tree; the visual system is described in [visual_style.md](v
 
 | File | Pages |
 |---|---|
-| `overview.pdf` | Key. Loci carrying each family (and every family). From hits to loci: what remains at each step |
+| `overview.pdf` | Key. The species tree, when one is configured. Loci carrying each family (and every family). From hits to loci: what remains at each step |
 | `domains.pdf` | Key. Calls by evidence tier. Strength of the calls. How CDD classifies them. Whether HMMER confirms them. How many queries found each domain |
 | `loci.pdf` | Key. Model coverage per locus and family. Size of repeat arrays (families marked `repeat: true`) |
 | `architecture.pdf` | The loci carrying most families (up to eight per species), each drawn with its domains at their own positions |

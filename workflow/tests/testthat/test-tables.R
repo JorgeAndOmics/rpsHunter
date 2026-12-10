@@ -1,4 +1,5 @@
 source_script("plots", "tables.R")
+source_script("plots", "tree.R")
 
 layout <- list(
   species = c("B_two", "A_one", "C_none"),

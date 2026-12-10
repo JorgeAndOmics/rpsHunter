@@ -129,7 +129,7 @@ family occurs at ([ADR-009](adr/ADR-009-completeness-across-exons.md)). It gives
 
 | Parameter | Type | Default | Validation | Description |
 |-----------|------|---------|------------|-------------|
-| `species_tree` | `str` | none | `str()`, optional | Path to a Newick tree. Species are listed in the order of its tips in every figure (tips matched by species key or display name; species the tree lacks go last). Without it, the order of `species:` is used. The tree is not drawn. |
+| `species_tree` | `str` | none | `str()`, optional | Path to a Newick tree. Species are listed in the order of its tips in every figure (tips matched by species key or display name; species the tree lacks go last). Without it, the order of `species:` is used. With it, `overview.pdf` gains a page showing the tree's branching order. |
 
 ### `programs` -- External Program Names (Optional)
 

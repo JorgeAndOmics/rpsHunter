@@ -12,7 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Figures, rebuilt** (`--figures`, part of `--all`): four vector PDFs under `results/plots/`
   (`overview`, `domains`, `loci`, `architecture`) on one visual system: a colour-blind-safe palette
   with fixed meanings, IBM Plex Sans embedded, species on rows in config or tree order
-  (`figures.species_tree`), pages that grow with the number of species
+  (`figures.species_tree`, which is also drawn as a cladogram), pages that grow with the number of
+  species
   ([visual_style.md](docs/visual_style.md)).
 - `--config-help [KEY]` explains config sections and parameters at the terminal, read from
   `docs/configuration.md` so the two cannot disagree.
