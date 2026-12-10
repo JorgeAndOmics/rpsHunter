@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+A rebuild of the pipeline: its science audited against annotation and corrected under recorded
+decisions ([docs/adr/](docs/adr/README.md)), one command to run it, checks before it starts, every
+script tested, results reproducible to the byte, figures on one visual system.
+
+**Coming from 0.9.0.** Results are not comparable with 0.9.0 (see Changed), and a 0.9.0 config
+does not run as it is. The launcher names each old flag's replacement and the checks name each old
+config key's; the changes a config needs are:
+
+- `species:` entries become `name:` plus `assembly:` and/or `sha256:`;
+- `rpsblast.target_domains` and `hmmer.profiles` become one `domains:` block of accessions;
+- new required `databases:` (CDD version and size, Pfam version);
+- `query:` becomes `queries:`; the `orf`, `logging` and `hit_domain_inventory` sections go;
+- `rpsblast.e_value` is on NCBI's scale: 1, not 1000.
+
+`./rpsHunter --config-help` explains every key.
+
 ### Added
 
 - `species.<key>.primary_assembly_only`: download the primary assembly and organelle genomes only,
@@ -174,5 +192,6 @@ modernisation work. Multi-query tBLASTn, optional ORF and HMMER enrichment, RPS-
 subset, `rpsbproc` parsing, cross-query merging, concordance and hit-domain inventory tables, and
 ten figures. Not reproducible as tagged: reference databases and most tools are unpinned.
 
-[Unreleased]: https://github.com/JorgeAndOmics/rpsHunter/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/JorgeAndOmics/rpsHunter/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JorgeAndOmics/rpsHunter/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/JorgeAndOmics/rpsHunter/releases/tag/v0.9.0
