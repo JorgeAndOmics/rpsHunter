@@ -1,9 +1,9 @@
 # ADR-014: Leave HMMER E-values per search; compare species on scores
 
-- **Status**: Proposed
+- **Status**: Accepted (2026-12-10)
 - **Date**: 2026-12-10
 - **Deciders**: Jorge Gonzalez Garcia
-- **Affects results**: no (as proposed); yes, slightly, under the alternative
+- **Affects results**: no
 
 ## Context
 
