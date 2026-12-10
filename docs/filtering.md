@@ -73,7 +73,10 @@ superfamily, using CDD's own thresholds.
 
 HMMER reports its own domains at their own genomic positions. Each says whether it clears Pfam's
 curated gathering threshold (`Above_GA`), which matters because the shipped search settings are
-permissive. Two light filters apply to what HMMER reports: `hmmer.min_coverage` (fraction of the
+permissive. E-value cut-offs apply per search (one species, one query), so they are slightly
+stricter for a species with more hits; `Score` and `Above_GA` do not depend on that and are the
+measures to compare across species ([ADR-014](adr/ADR-014-hmmer-evalues-per-search.md)). Two light
+filters apply to what HMMER reports: `hmmer.min_coverage` (fraction of the
 profile aligned) and `hmmer.min_alignment_length`.
 
 ### Method agreement
