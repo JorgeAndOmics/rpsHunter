@@ -39,6 +39,8 @@ one). Stop codons are therefore masked with `X` instead of deleted. Alignment ga
 dropped: they stand for query residues with no bases in the genome. A domain can no longer be
 aligned across a deleted stop as if the sequence were continuous.
 
+Confirmed by the decider on 2026-12-10.
+
 ## Consequences
 
 - Positive: positions are those of the domain; overlapping-range merges stop fusing different
