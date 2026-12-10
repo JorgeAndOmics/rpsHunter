@@ -47,6 +47,7 @@ EVIDENCE_COLUMNS = (
     "Coverage",
     "Best_Model",
     "Copies",
+    "Model_Equivalents",
     "N_Calls",
 )
 
@@ -98,13 +99,32 @@ def _covered_fraction(pieces: pd.DataFrame) -> float:
     return covered / int(pieces["Model_Length"].iloc[0])
 
 
-def _places(pieces: pd.DataFrame) -> int:
-    """Number of separate genomic places (per strand) the calls of one model fall at."""
+def _place_numbers(pieces: pd.DataFrame) -> pd.Series:
+    """Number the separate genomic places (per strand) the calls of one model fall at.
+
+    Calls that overlap on a strand are one place: the same piece of domain
+    found through several hits or queries.
+    """
     ordered = pieces.sort_values(["Sequence", "Strand", "Start"])
     scope = [ordered["Sequence"], ordered["Strand"]]
     farthest = ordered.groupby(scope, sort=False)["End"].cummax()
     reach = farthest.groupby(scope, sort=False).shift()
-    return int((reach.isna() | (ordered["Start"] > reach)).sum())
+    return (reach.isna() | (ordered["Start"] > reach)).cumsum()
+
+
+def _places(pieces: pd.DataFrame) -> int:
+    """Number of separate genomic places the calls of one model fall at."""
+    return int(_place_numbers(pieces).max())
+
+
+def _model_equivalents(pieces: pd.DataFrame) -> float:
+    """How many models' worth of one model its places hold, added up.
+
+    Each place contributes the fraction of the model it covers. One domain
+    split over three exons adds up to about 1; five tandem copies to about 5.
+    """
+    places = pieces.groupby(_place_numbers(pieces), sort=False)
+    return float(sum(_covered_fraction(place) for _, place in places))
 
 
 def _one_family(calls: pd.DataFrame) -> dict[str, object]:
@@ -119,6 +139,7 @@ def _one_family(calls: pd.DataFrame) -> dict[str, object]:
         "Coverage": coverage[best],
         "Best_Model": models[best]["Model"].iloc[0],
         "Copies": max(_places(pieces) for pieces in models.values()),
+        "Model_Equivalents": round(_model_equivalents(models[best]), 4),
         "N_Calls": len(calls),
     }
 
@@ -135,7 +156,8 @@ def family_evidence(chained: pd.DataFrame, calls: pd.DataFrame) -> pd.DataFrame:
         One row per (locus, family) with EVIDENCE_COLUMNS. Coverage is the
         largest fraction of any one model of the family covered by the locus's
         calls taken together; Copies is the largest number of separate places
-        any one model occurs at.
+        any one model occurs at; Model_Equivalents is how many models' worth
+        of the best model those places add up to (ADR-009, amendment).
 
     Raises:
         ValueError: A call's Tag belongs to no hit of the loci, so the calls and

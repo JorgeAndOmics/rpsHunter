@@ -48,6 +48,39 @@ own definition). The per-hit flag stays in the per-hit table under its own name.
   fragments fall in one locus (limited by ADR-008).
 - Neutral: the three completeness figures are redrawn from the new measure (figures milestone).
 
+## Amendment (accepted 2026-12-10): model equivalents
+
+**Status of the amendment:** Accepted by the decider on 2026-12-10, with the definition below.
+
+**Context.** `Copies` is the largest number of separate places one model occurs at. For a repeat
+family that is the size of the array. For a domain split across exons each exon piece is a place:
+one SET domain in three exons reads 3, the same as three tandem copies of a one-exon domain.
+
+**Decision.** Add `Model_Equivalents` beside `Copies`. For the family's best model (the one
+`Coverage` refers to), each separate place contributes the fraction of the model it covers, and the
+contributions are added up. Calls that overlap on a strand are one place, so a piece found through
+several hits or queries counts once. `Copies`, `Coverage` and every other column are unchanged.
+
+**Evidence** (final run of the model genomes, loci rebuilt with the column; every other value of
+`locus_families` is identical, 4,412 rows):
+
+| Locus | Family | Copies | Model equivalents |
+|---|---|---|---|
+| Human PRDM9 | SET (three exons) | 3 | 1.02 |
+| Human PRDM7 | SET | 3 | 1.02 |
+| Mouse Prdm9 | SET | 3 | 1.02 |
+| *Desmodus*, the locus holding four annotated genes | SET | 17 | 4.97 |
+| same | SSXRD | 5 | 4.81 |
+
+Of the 28 loci where SET has 3 or 4 places, all read 1 model equivalent. Over the loci carrying
+SSXRD and SET, the SET equivalents add up to 2.0 in human (PRDM9, PRDM7), 1.0 in mouse, and 26.8
+over the 21 loci of *Desmodus*, where `Copies` adds up to 83.
+
+**Limits.** The number refers to one model. For a repeat family whose best model spans several
+repeat units (a multi-finger model, for example), it counts that model's worth, not repeat units;
+`Copies` remains the measure of an array. A value near 1 does not say the pieces belong to one
+gene, only that together they amount to one domain.
+
 ## Alternatives considered
 
 - **Spliced protein-to-genome alignment** (miniprot, exonerate) before the domain search: gives whole

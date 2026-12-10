@@ -247,3 +247,78 @@ def test_calls_that_already_name_their_species_are_accepted():
     evidence = loci.family_evidence(chained, calls)
 
     assert list(evidence["Species"]) == ["Homo_sapiens"]
+
+
+def _evidence_of(calls):
+    hits = pd.DataFrame(
+        [_hit(1000, 30_000, tag) for tag in {call["Tag"] for call in calls}]
+    )
+    hits["Start"] = range(1000, 1000 + len(hits))  # distinct hits, one locus
+    chained = loci.chain(hits, gap=20_000)
+    return loci.family_evidence(chained, pd.DataFrame(calls)).iloc[0]
+
+
+# ADR-009, amendment: Copies counts places, so a domain split across exons reads
+# as several. Model equivalents add up how much model those places hold.
+def test_one_domain_split_over_three_exons_is_one_model_equivalent():
+    calls = [
+        _call("A", "SET", 1, 30, Start=1000, End=1089),
+        _call("A", "SET", 31, 70, Start=5000, End=5119),
+        _call("A", "SET", 71, 100, Start=9000, End=9089),
+    ]
+
+    row = _evidence_of(calls)
+
+    assert row["Copies"] == 3
+    assert row["Model_Equivalents"] == 1.0
+    assert row["Coverage"] == 1.0
+
+
+def test_two_whole_copies_in_one_locus_are_two_model_equivalents():
+    calls = [
+        _call("A", "SET", 1, 100, Start=1000, End=1299),
+        _call("A", "SET", 1, 100, Start=9000, End=9299),
+    ]
+
+    row = _evidence_of(calls)
+
+    assert row["Model_Equivalents"] == 2.0
+    assert row["Coverage"] == 1.0  # coverage cannot tell one copy from two
+
+
+def test_the_same_place_found_through_two_hits_is_counted_once():
+    calls = [
+        _call("A", "SET", 1, 60, Start=1000, End=1179),
+        _call("B", "SET", 11, 60, Start=1030, End=1179),  # overlaps the first
+    ]
+
+    row = _evidence_of(calls)
+
+    assert row["Model_Equivalents"] == 0.6
+
+
+def test_calls_on_opposite_strands_are_separate_places():
+    calls = [
+        _call("A", "SET", 1, 50, Start=1000, End=1149, Strand="+"),
+        _call("A", "SET", 1, 50, Start=1000, End=1149, Strand="-"),
+    ]
+
+    assert _evidence_of(calls)["Model_Equivalents"] == 1.0
+
+
+def test_model_equivalents_refer_to_the_best_model():
+    calls = [
+        _call("A", "SET", 1, 90, Start=1000, End=1269),  # model 11 covers 0.9
+        _call(
+            "A", "SET", 1, 20, Start=5000, End=5059, Aligned_PSSM=12, Model="cd00002"
+        ),
+        _call(
+            "A", "SET", 1, 20, Start=7000, End=7059, Aligned_PSSM=12, Model="cd00002"
+        ),
+    ]
+
+    row = _evidence_of(calls)
+
+    assert row["Best_Model"] == "pfam00001"
+    assert row["Model_Equivalents"] == 0.9
+    assert row["Copies"] == 2  # the largest number of places of any one model

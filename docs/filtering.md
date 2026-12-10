@@ -111,13 +111,14 @@ For each locus and family, `tables/loci/locus_families.*` gives:
   model's own coordinates. A SET domain split over three exons, each piece "incomplete", adds up
   to a coverage near 1 ([ADR-009](adr/ADR-009-completeness-across-exons.md));
 - `Copies`: the largest number of separate places one model occurs at. For a repeat family this is
-  the size of the array. A domain split across exons counts once per exon piece, so read `Copies`
-  together with `Coverage`.
+  the size of the array. A domain split across exons counts once per exon piece;
+- `Model_Equivalents`: how many models' worth of the best model those places add up to. One SET
+  domain in three exons is three places and one model equivalent; five tandem genes are about five.
 
 Tandem gene copies whose hits lie closer than the gap are chained into one locus: `Coverage` then
-describes the copies together, and a high `Copies` for a family that is not a repeat is the sign of
-it. On the model genomes this happens once (four neighbouring PRDM9-like genes in *Desmodus
-rotundus*).
+describes the copies together, and `Model_Equivalents` well above 1 for a family that is not a
+repeat is the sign of it. On the model genomes 44 loci hold two to six KRAB domains (clusters
+of KRAB zinc-finger genes), and two *Desmodus rotundus* loci hold three and five SET domains.
 
 A locus lists the families it carries and gives no verdict of "complete": which families make a
 whole gene depends on the protein family studied. A locus of chance hits is listed too; it carries

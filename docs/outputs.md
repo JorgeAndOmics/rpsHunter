@@ -139,6 +139,7 @@ One row per locus and family present.
 | `Coverage` | Largest fraction of one model covered by the locus's calls together (exons added up) |
 | `Best_Model` | The model that coverage refers to |
 | `Copies` | Largest number of separate places one model occurs at. For a repeat family this is the size of the array; for a domain split across exons each exon piece is a place, so a single SET domain in three exons gives 3 |
+| `Model_Equivalents` | How many models' worth of `Best_Model` the family's separate places add up to: about 1 for one domain, whole or split across exons; about 5 for five tandem copies |
 | `N_Calls` | Calls of the family in the locus |
 
 ## Figures
