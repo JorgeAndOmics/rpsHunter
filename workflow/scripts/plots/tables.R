@@ -49,19 +49,21 @@ tree_order <- function(keys, names, tips) {
 
 #' What the config says about how to lay a figure out: species (in tree order
 #' if a tree is given, else config order), their display names, the families
-#' in config order, and which of them are repeats.
+#' in config order, which of them are repeats, and the tree itself if given.
 run_layout <- function(config, tree_file = NULL) {
   keys <- names(config$species)
   names <- vapply(config$species, function(entry) entry$name, character(1))
+  tree <- NULL
   if (!is.null(tree_file)) {
-    tips <- newick_tips(paste(readLines(tree_file, warn = FALSE), collapse = ""))
-    keys <- tree_order(keys, names[keys], tips)
+    text <- paste(readLines(tree_file, warn = FALSE), collapse = "")
+    keys <- tree_order(keys, names[keys], newick_tips(text))
+    tree <- parse_newick(text)
   }
   repeats <- vapply(config$domains, function(f) isTRUE(f[["repeat"]]), logical(1))
   list(
     species = keys, species_names = unname(names[keys]),
     families = names(config$domains), repeat_families = names(config$domains)[repeats],
-    queries = names(config$queries)
+    queries = names(config$queries), tree = tree
   )
 }
 

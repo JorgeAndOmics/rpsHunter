@@ -21,7 +21,9 @@ script_dir <- function() {
 }
 
 load_parts <- function(here) {
-  for (part in c("utils/log.R", "plots/style.R", "plots/tables.R", "plots/pages.R")) {
+  plots <- paste0("plots/", c("style.R", "tables.R", "tree.R", "pages.R"))
+  parts <- c("utils/log.R", plots)
+  for (part in parts) {
     source(file.path(here, part), local = FALSE)
   }
 }
@@ -43,10 +45,13 @@ pdf_pages <- function(run, layout) {
   if (length(layout$repeat_families) > 0) {
     loci <- c(loci, list(page_copies(run, layout)))
   }
+  overview <- list(key("Overview: key to the colours"))
+  if (!is.null(layout$tree)) {
+    overview <- c(overview, list(page_species_tree(layout)))
+  }
   list(
-    overview.pdf = list(
-      key("Overview: key to the colours"),
-      page_family_presence(run, layout), page_funnel(run, layout)
+    overview.pdf = c(
+      overview, list(page_family_presence(run, layout), page_funnel(run, layout))
     ),
     domains.pdf = list(
       key("Domains: key to the colours"),

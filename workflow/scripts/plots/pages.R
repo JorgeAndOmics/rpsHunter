@@ -39,6 +39,38 @@ laid_out <- function(data, layout) {
 
 # ---- overview ----------------------------------------------------------------
 
+page_species_tree <- function(layout) {
+  placed <- tree_positions(layout$tree, layout$species, layout$species_names)
+  tips <- placed[placed$x == 0 & placed$label != "", ]
+  tips$name <- rev(layout$species_names)[tips$y]
+  absent <- setdiff(layout$species_names, tips$name)
+  note <- if (length(absent) > 0) {
+    paste("Not in the tree, listed last:", paste(absent, collapse = ", "))
+  }
+  plot <- ggplot(tree_segments(placed)) +
+    geom_segment(
+      aes(x = x, xend = xend, y = y, yend = yend),
+      colour = SOFT_INK, linewidth = 0.5, lineend = "square"
+    ) +
+    geom_text(
+      data = tips, aes(x = 0.15, y = y, label = name),
+      hjust = 0, family = FONT, fontface = "italic", size = 3.3, colour = INK
+    ) +
+    scale_x_continuous(limits = c(min(placed$x), 2.5)) +
+    scale_y_continuous(limits = c(0.5, length(layout$species) + 0.5)) +
+    labs(
+      title = "Species order",
+      subtitle = paste(
+        "The rows of every page follow the tips of the tree named in the config.",
+        "Branching order only; branch lengths are not drawn."
+      ),
+      caption = note, x = NULL, y = NULL
+    ) +
+    theme_rpshunter() +
+    theme(axis.text = element_blank(), panel.grid.major = element_blank())
+  page(plot, page_size(rows = length(layout$species), panels = 2))
+}
+
 page_family_presence <- function(run, layout) {
   presence <- family_presence(run, layout) |>
     mutate(

@@ -68,7 +68,7 @@ enforces the split.
 | `config_help.py` | pure | `--config-help`, read from the configuration reference |
 | `genome_downloader.sh`, `query_downloader.sh` | shell | Fetch exactly the assembly and the protein accessions the config names |
 | `console.py` | pure | What the launcher shows of a run |
-| `figures.R`, `plots/` | R | The figure PDFs: `style.R` (visual system), `tables.R` (counts), `pages.R` (pages) |
+| `figures.R`, `plots/` | R | The figure PDFs: `style.R` (visual system), `tables.R` (counts), `tree.R` (species tree), `pages.R` (pages) |
 | `utils/log.R` | R | The log line shape, for R |
 | `manifest.py` | script | The manifest of a run |
 | `query_config.py` | pure | Validates the `queries:` block |
