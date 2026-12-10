@@ -48,10 +48,9 @@ own definition). The per-hit flag stays in the per-hit table under its own name.
   fragments fall in one locus (limited by ADR-008).
 - Neutral: the three completeness figures are redrawn from the new measure (figures milestone).
 
-## Amendment (proposed 2026-12-10): model equivalents
+## Amendment (accepted 2026-12-10): model equivalents
 
-**Status of the amendment:** Proposed. The decider asked for the column on 2026-12-10; the
-definition below awaits approval before it is merged.
+**Status of the amendment:** Accepted by the decider on 2026-12-10, with the definition below.
 
 **Context.** `Copies` is the largest number of separate places one model occurs at. For a repeat
 family that is the size of the array. For a domain split across exons each exon piece is a place:
