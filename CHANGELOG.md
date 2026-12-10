@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `Model_Equivalents` in `tables/loci/locus_families.*`: how many domains' worth of a family a locus
+  holds, so that one domain split across three exons (three places in `Copies`) reads 1 and five
+  tandem copies read 5 ([ADR-009](docs/adr/ADR-009-completeness-across-exons.md), amendment).
 - **Figures, rebuilt** (`--figures`, part of `--all`): four vector PDFs under `results/plots/`
   (`overview`, `domains`, `loci`, `architecture`) on one visual system: a colour-blind-safe palette
   with fixed meanings, IBM Plex Sans embedded, species on rows in config or tree order
