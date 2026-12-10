@@ -43,6 +43,22 @@ block lives in `workflow/scripts/species_config.py`, a pure module.
 - Neutral: an accession pins the whole assembly. A file that holds only part of one, such as a
   primary assembly without alternate loci, is fully described only by its checksum.
 
+## Amendment (accepted 2026-12-10): the primary assembly on request
+
+An accession names an assembly, and for human that assembly (GRCh38.p14, 705 sequences) includes
+261 alternate-locus scaffolds and 254 patches: 199 Mb of second versions of regions the primary
+assembly already holds. Searched as part of the genome, a gene there is found twice. The example
+was run on the primary assembly (194 sequences), which a download of the accession did not
+reproduce.
+
+A species entry may set `primary_assembly_only: true`. The download then also fetches NCBI's
+sequence report and keeps the sequences whose assembly unit is the primary assembly or an
+organelle. The shipped example sets it for human.
+
+Verified on 2026-12-10 with a real download of GCA_000001405.29 (datasets 18.41.1): 194 of 709
+sequences kept, and a FASTA with the same SHA-256 as the genome the example was run on
+(`c29768b9...256ddc`), byte for byte.
+
 ## Alternatives considered
 
 - **Accession optional, resolved one recorded**: friendlier, but the same config would still mean

@@ -120,3 +120,45 @@ def test_a_species_without_a_checksum_has_nothing_to_compare():
     entry = species_config.SpeciesEntry("X", "GCA_000001635.9", None)
 
     assert species_config.checksum_problem("X", entry, "b" * 64) is None
+
+
+def test_a_species_takes_its_whole_assembly_unless_told_otherwise():
+    species = species_config.parse_species(
+        {"A": {"name": "A a", "assembly": "GCA_000001405.29"}}
+    )
+
+    assert species["A"].primary_only is False
+
+
+def test_a_species_may_ask_for_the_primary_assembly_only():
+    raw = {
+        "A": {
+            "name": "A a",
+            "assembly": "GCA_000001405.29",
+            "primary_assembly_only": True,
+        }
+    }
+
+    assert species_config.parse_species(raw)["A"].primary_only is True
+
+
+def test_primary_only_needs_an_assembly_to_download():
+    raw = {"A": {"name": "A a", "sha256": "a" * 64, "primary_assembly_only": True}}
+
+    with pytest.raises(
+        species_config.SpeciesConfigError, match="primary_assembly_only"
+    ):
+        species_config.parse_species(raw)
+
+
+def test_primary_only_is_yes_or_no():
+    raw = {
+        "A": {
+            "name": "A a",
+            "assembly": "GCA_000001405.29",
+            "primary_assembly_only": "yes",
+        }
+    }
+
+    with pytest.raises(species_config.SpeciesConfigError, match="true or false"):
+        species_config.parse_species(raw)

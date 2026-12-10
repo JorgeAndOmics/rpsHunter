@@ -209,6 +209,7 @@ species:
 | `name` | `str` | yes | `str()` | Display name used in tables and figures. |
 | `assembly` | `str` | one of the two | `GCA_`/`GCF_` + 9 digits + `.N` | Versioned NCBI assembly accession. `--download-genomes` fetches exactly this version; a taxon name or an accession without a version is refused. |
 | `sha256` | `str` | one of the two | 64 hex characters | SHA-256 of the genome FASTA. Use it alone for a genome you provide yourself as `<db_root_folder>/<key>.fa`, or together with `assembly` to state exactly which file was used. |
+| `primary_assembly_only` | `bool` | no | `bool()` | With `assembly`: download the primary assembly and organelle genomes only, leaving out alternate loci and patches. Those repeat regions the primary assembly already holds, so a gene there would be found twice. Needed for human (GRCh38); most assemblies have neither and are unaffected. Default `false`. |
 
 A `sha256` is checked against the FASTA immediately before that genome's BLAST database is built,
 and the run stops if they differ; for a species without one, the checksum is printed in the job's
@@ -216,7 +217,7 @@ log so that it can be added. At least one of `assembly` and `sha256` is required
 ([ADR-005](adr/ADR-005-genomes-pinned-by-assembly.md)). The former form, `'Key': 'Display name'`,
 is refused with a message showing the new one. Each download appends a line to
 `<data_root_folder>/config/download.txt`: species key, accession, SHA-256 of the FASTA, UTC time
-and the `datasets` version. Query downloads add a line each: accession, SHA-256, UTC time.
+the `datasets` version and `all` or `primary`. Query downloads add a line each: accession, SHA-256, UTC time.
 
 The species list drives the entire pipeline DAG. Each species generates an independent parallel track through all per-species rules. Adding or removing entries here is the primary way to scale the analysis.
 

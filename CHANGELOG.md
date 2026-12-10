@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `species.<key>.primary_assembly_only`: download the primary assembly and organelle genomes only,
+  without alternate loci and patches (told apart by NCBI's sequence report). Set for human in the
+  example, which was run on the primary assembly: a download with it gives 194 of 709 sequences
+  and the same file, byte for byte
+  ([ADR-005](docs/adr/ADR-005-genomes-pinned-by-assembly.md), amendment).
 - `Model_Equivalents` in `tables/loci/locus_families.*`: how many domains' worth of a family a locus
   holds, so that one domain split across three exons (three places in `Copies`) reads 1 and five
   tandem copies read 5 ([ADR-009](docs/adr/ADR-009-completeness-across-exons.md), amendment).
